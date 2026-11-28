@@ -7,6 +7,7 @@ import (
 	"errors"
 	"os"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -129,6 +130,23 @@ func (f *fixture) tmpDatabases(t *testing.T) []pg.Database {
 		}
 	}
 	return tmp
+}
+
+// requireReportedLeftovers accepts a temporary database only when the operation
+// reported it. Cleanup after a failure has a time budget, and DROP DATABASE waits
+// for a checkpoint, so a busy server can leave the database behind. It must then
+// be named in the error and still carry the marker that lets gc remove it.
+func (f *fixture) requireReportedLeftovers(t *testing.T, operation string, err error) {
+	t.Helper()
+	for _, d := range f.tmpDatabases(t) {
+		report := "clean up temporary database " + strconv.Quote(d.Name)
+		if err == nil || !strings.Contains(err.Error(), report) {
+			t.Errorf("%s left temporary database %q without reporting it: %v", operation, d.Name, err)
+		}
+		if d.Marker.Kind != marker.Tmp {
+			t.Errorf("%s left temporary database %q with marker %+v, want a tmp marker", operation, d.Name, d.Marker)
+		}
+	}
 }
 
 func (f *fixture) fill(t *testing.T, size int) {
@@ -1226,9 +1244,7 @@ func TestCreateBaseCanceledLeavesNoBase(t *testing.T) {
 		if f.exists(t, name) {
 			t.Errorf("canceled create left base database %q", name)
 		}
-		if tmp := f.tmpDatabases(t); len(tmp) != 0 {
-			t.Errorf("canceled create left temporary databases: %+v", tmp)
-		}
+		f.requireReportedLeftovers(t, "canceled create", err)
 	})
 }
 
@@ -1256,9 +1272,7 @@ func TestCreateBaseCanceledBeforeRenameLeavesNoBase(t *testing.T) {
 		if f.exists(t, name) {
 			t.Errorf("canceled create left base database %q", name)
 		}
-		if tmp := f.tmpDatabases(t); len(tmp) != 0 {
-			t.Errorf("canceled create left temporary databases: %+v", tmp)
-		}
+		f.requireReportedLeftovers(t, "canceled create", err)
 	})
 }
 
