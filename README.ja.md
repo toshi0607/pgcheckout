@@ -30,8 +30,10 @@ PostgreSQL 18.7 と AlloyDB Omni 17.10 で結合テストを実行している�
 インストールする。バイナリは `$(go env GOPATH)/bin` に置かれるので、このディレクトリを `PATH` に入れておく。
 
 ```bash
-go install ./cmd/pgcheckout
+go install github.com/toshi0607/pgcheckout/cmd/pgcheckout@latest
 ```
+
+このリポジトリを手元に持っている場合は、代わりに `go install ./cmd/pgcheckout` でビルドできる。
 
 管理用の接続先とベースの名前を環境変数で渡す。
 管理用の接続先には、複製元でもブランチでもないデータベース（`postgres` など）を指定する。

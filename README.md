@@ -30,8 +30,10 @@ Even in an environment where copying is slow, if the pool holds a copy, the wait
 Install it. The binary is placed in `$(go env GOPATH)/bin`, so add that directory to your `PATH`.
 
 ```bash
-go install ./cmd/pgcheckout
+go install github.com/toshi0607/pgcheckout/cmd/pgcheckout@latest
 ```
+
+To build from a clone of this repository instead, run `go install ./cmd/pgcheckout`.
 
 Pass the maintenance database URL and the base name through environment variables.
 For the maintenance database URL, specify a database that is neither the copy source nor a branch (such as `postgres`).
