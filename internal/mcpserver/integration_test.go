@@ -89,7 +89,9 @@ func successfulTool(t *testing.T, client *mcp.ClientSession, name string, args m
 		t.Fatalf("%s structuredContent has type %T, want an object", name, result.StructuredContent)
 	}
 	var decoded map[string]any
-	if err := json.Unmarshal([]byte(textContent(t, result)), &decoded); err != nil {
+	decoder := json.NewDecoder(strings.NewReader(textContent(t, result)))
+	decoder.UseNumber()
+	if err := decoder.Decode(&decoded); err != nil {
 		t.Fatalf("%s text content: %v", name, err)
 	}
 	if !reflect.DeepEqual(structured, decoded) {
